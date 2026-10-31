@@ -1,296 +1,660 @@
-"use client";
+﻿
+'use client';
 
-import React, { useEffect, useState } from 'react';
-import { motion } from "framer-motion";
-import Link from 'next/link';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination, Autoplay } from 'swiper/modules';
-import { BookOpen, MessageCircle, Video, ShoppingCart, ArrowLeft } from 'lucide-react';
+import React, { useState } from 'react';
+import Image from 'next/image';
+import {
+  MessageCircle,
+  Video,
+  Sun,
+  ShieldCheck,
+  Heart,
+  Smartphone,
+  BookOpen,
+  Users,
+  Star,
+  Quote,
+  Check,
+  Mail,
+} from 'lucide-react';
+import NedarimFrame from '@/components/NedarimFrame';
 
-// @ts-ignore
-import 'swiper/css';
-// @ts-ignore
-import 'swiper/css/navigation';
-// @ts-ignore
-import 'swiper/css/pagination';
-// עיצובים של Swiper
+/* ============================================================
+   הגדרות קבועות - תוכן וקישורים
+   ============================================================ */
 
+const WHATSAPP_URL = 'https://chat.whatsapp.com/J0mNOamOgjFIOAbePx8XoR';
+const AMOUNTS = [100, 180, 360, 720];
 
-export default function HomePage() {
-  const [halachas, setHalachas] = useState<any[]>([]);
-const [videos, setVideos] = useState<any[]>([]);
-const [questions, setQuestions] = useState<any[]>([]);
+const IMAGES = {
+  logo: '/logo.png',
+  series: '/סדרת הספרים.png',
+};
 
-  useEffect(() => {
-    // משיכת כל הנתונים במקביל
-    Promise.all([
-      fetch('/api/halacha').then(res => res.json()),
-      fetch('/api/videos').then(res => res.json()),
-      fetch('/api/ask').then(res => res.json()) // מניח שמחזיר שאלות בסטטוס published
-    ]).then(([halachaData, videoData, questionData]) => {
-      // בדיקה שהנתונים תקינים (מערכים) לפני שמירה ב-State
-      if (Array.isArray(halachaData)) setHalachas(halachaData);
-      if (Array.isArray(videoData)) setVideos(videoData);
-      if (Array.isArray(questionData)) setQuestions(questionData);
-    }).catch(err => console.error("Error fetching data:", err));
-  }, []);
+const HALACHA_SCREENS = [
+  { src: '/halacha-yomit (5).png', alt: 'דוגמה להלכה היומית - מסך ראשון' },
+  { src: '/halacha-yomit (2).png', alt: 'דוגמה להלכה היומית - מסך שני' },
+  { src: '/halacha-yomit (7).png', alt: 'דוגמה להלכה היומית - מסך שלישי' },
+  { src: '/halacha-yomit (11).png', alt: 'דוגמה להלכה היומית - מסך רביעי' },
+  { src: '/halacha-yomit (9).png', alt: 'דוגמה להלכה היומית - מסך חמישי' },
+];
 
-  const swiperOptions = {
-    modules: [Navigation, Pagination, Autoplay],
-    spaceBetween: 24,
-    slidesPerView: 1,
-    navigation: true,
-    pagination: { clickable: true },
-    breakpoints: {
-      768: { slidesPerView: 2 },
-      1024: { slidesPerView: 3 },
-    },
-    autoplay: { delay: 5000, disableOnInteraction: false }
-  };
+const FEATURES = [
+  {
+    icon: Sun,
+    title: 'הלכה יומית',
+    text: 'הלכה קצרה ומעשית שמגיעה אליכם מדי יום.',
+  },
+  {
+    icon: MessageCircle,
+    title: 'דוגמא מעשית',
+    text: 'דוגמא מעשית מחיי היום יום בהלכות בין אדם לחברו, בהתאם להלכה.',
+  },
+  {
+    icon: Video,
+    title: 'המחשה וויזואלית',
+    text: 'ההלכות מסודרות בצורה בהירה המסבירה את הנאמר .',
+  },
+];
 
+const STEPS = [
+  { n: '1', title: 'מצטרפים', text: 'מצטרפים לערוץ ההלכה היומית בוואטסאפ או במייל.' },
+  { n: '2', title: 'מקבלים הלכה', text: 'הלכה קצרה ופשוטה מגיעה אליכם מדי יום.' },
+  { n: '3', title: 'לומדים ומתקדמים', text: 'הלכות מומחשות וברורות, שתוכלו לקרוא כל יום בצורה ברורה ומענינת.' },
+];
+
+const TESTIMONIALS = [
+  {
+    quote: 'ההלכה היומית בוואטסאפ פשוט תענוג. קצרה, בהירה, מוגשת בצורה נקייה ונותנת המון לכל היום.',
+    name: 'ר\' אברהם מילר',
+    place: 'ירושלים',
+  },
+  {
+    quote: 'זכיתי להצטרף למבצע שמירת הלשון ולתמוך בכולל הערב. אין זכות עצומה מזו להרים את קרן התורה בעם ישראל.',
+    name: 'משפחת כהן',
+    place: 'בני ברק',
+  },
+  {
+    quote: 'הספרים של \'לרעך כמוך\' יושבים אצלי על השולחן כל הזמן וכולם לומדים מהם. העיצוב והבהירות פשוט אין דברים כאלה.',
+    name: 'יצחק ש.',
+    place: 'בית שמש',
+  },
+];
+
+const FIELD_CLASS =
+  'w-full rounded-2xl border border-secondary/30 bg-[#fffdfb] px-4 py-3.5 text-right text-foreground outline-none transition placeholder:text-foreground/40 focus:border-secondary focus:ring-4 focus:ring-secondary/15';
+
+const LABEL_CLASS = 'mb-2 block text-sm font-bold text-primary';
+
+/* ============================================================
+   רכיבי עזר
+   ============================================================ */
+
+function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  light = false,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  light?: boolean;
+}) {
   return (
-    <div className="flex flex-col gap-16 pb-20 overflow-hidden" dir="rtl">
-      
-      {/* --- Hero Section --- */}
-      <section className="relative min-h-[80vh] flex items-center bg-[url('/paper-texture.png')] bg-muted pt-20 overflow-hidden">
-        <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
-          
-          {/* טקסט וכותרות */}
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="z-10"
-          >
-            <h1 className="text-5xl md:text-7xl font-bold text-primary mb-6 leading-tight">
-              לרעך כמוך
-              <span className="block text-secondary text-3xl md:text-4xl mt-2 font-medium">לחיות חיים של קדושה ויושרה</span>
-            </h1>
-            <p className="text-xl text-foreground/80 mb-10 max-w-lg leading-relaxed">
-              המרכז העולמי להפצת הלכות בין אדם לחברו. 
-              תשובות לשאלות אקטואליות, שיעורי וידאו וגישה לכרך החדש - הלכות גזל.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              {/* <button className="bg-primary text-white px-10 py-4 rounded-full font-bold shadow-xl hover:scale-105 transition-transform flex items-center gap-2">
-                לחנות הספרים <ShoppingCart size={20} />
-              </button> */}
-              <Link href="/ask">
-                <button className="bg-white border-2 border-primary text-primary px-10 py-4 rounded-full font-bold hover:bg-primary/5 transition-colors">
-                  שאל את הרב
-                </button>
-              </Link>
-            </div>
-          </motion.div>
-
-          {/* תצוגת הספר */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1 }}
-            className="relative flex justify-center"
-          >
-            <div className="w-72 h-[450px] bg-primary rounded-r-lg rounded-l-3xl shadow-[20px_20px_60px_rgba(0,0,0,0.3)] border-l-8 border-secondary flex flex-col justify-between p-8 text-white relative overflow-hidden">
-              <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/gold-dust.png')]"></div>
-              <div className="text-center z-10">
-                <p className="text-sm tracking-widest opacity-80 uppercase">סדרת הספרים</p>
-                <h2 className="text-3xl font-bold mt-2">לרעך כמוך</h2>
-              </div>
-              <div className="text-center border-t border-white/20 pt-4 z-10">
-                <p className="text-xl font-medium">כרך ט"ו</p>
-                <p className="text-lg text-secondary font-bold">הלכות גזל</p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* --- Quick Links / Features --- */}
-      <section className="container mx-auto px-6 -mt-10 relative z-20">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <FeatureCard 
-            href="/ask"
-            icon={<MessageCircle size={32} />}
-            title="שו״ת אקטואלי"
-            description="מאגר תשובות הלכתיות למקרים המצויים ביותר בחיי היום-יום."
-            linkText="לכל השאלות"
-          />
-          <FeatureCard 
-            href="/videos"
-            icon={<Video size={32} />}
-            title="שיעורי וידאו"
-            description="צפו בהלכות המוגשות בצורה מוחשית, ברורה ומרתקת."
-            linkText="לצפייה בשיעורים"
-          />
-          <FeatureCard 
-            href="/halacha"
-            icon={<BookOpen size={32} />}
-            title="הלכה יומית"
-            description="הצטרפו לאלפים שמקבלים שתי הלכות קצרות בכל יום."
-            linkText="להרשמה חינם"
-          />
-        </div>
-      </section>
-
-      {/* --- Section: הגישה שלנו --- */}
-      <section className="bg-primary text-white py-20 mt-10">
-        <div className="container mx-auto px-6 text-center">
-          <motion.div 
-            whileInView={{ opacity: 1, y: 0 }}
-            initial={{ opacity: 0, y: 30 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-4xl font-bold mb-6">"מה ששנוא עליך - לחברך לא תעשה"</h2>
-            <p className="text-xl opacity-90 max-w-3xl mx-auto mb-10 leading-relaxed">
-              סדרת 'לרעך כמוך' חוללה מהפכה בהבנת המצוות שבין אדם לחברו. 
-              מטרת האתר היא להנגיש את הידע הזה לכל יהודי, בכל מקום, בצורה בהירה ומדויקת.
-            </p>
-            <div className="flex justify-center gap-12">
-              <div className="text-center">
-                <p className="text-4xl font-bold text-secondary">15+</p>
-                <p className="text-sm opacity-80 font-medium">כרכים שיצאו לאור</p>
-              </div>
-              <div className="text-center">
-                <p className="text-4xl font-bold text-secondary">10,000+</p>
-                <p className="text-sm opacity-80 font-medium">לומדים מדי יום</p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* --- Dynamic Content Section (Carousels) --- */}
-      <div className="container mx-auto px-6 space-y-24 mt-16">
-        
-        {/* קרוסלת הלכות יומיומיות */}
-        {halachas.length > 0 && (
-          <section>
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="text-3xl font-bold flex items-center gap-3 text-primary">
-                <BookOpen className="text-secondary" /> הלכה יומית
-              </h2>
-              <Link href="/halacha" className="text-primary font-bold hover:text-secondary transition-colors">לכל ההלכות ←</Link>
-            </div>
-            <Swiper {...swiperOptions} className="pb-12 px-4">
-              {halachas.map((h: any) => (
-                <SwiperSlide key={h._id}>
-                  <Link href={`/halacha/${h._id}`}>
-                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 h-64 flex flex-col justify-between hover:shadow-xl transition-all cursor-pointer group">
-                      <div>
-                        <span className="text-xs text-slate-400 font-medium bg-slate-50 px-3 py-1 rounded-full">
-                          {new Date(h.dateFor).toLocaleDateString('he-IL')}
-                        </span>
-                        <h3 className="text-xl font-bold mt-4 text-primary line-clamp-2 group-hover:text-secondary transition-colors">{h.title}</h3>
-                        <p className="text-slate-600 mt-3 line-clamp-3 leading-relaxed">{h.content}</p>
-                      </div>
-                      <span className="text-secondary font-bold text-sm flex items-center gap-2">
-                        קרא עוד <ArrowLeft size={16} />
-                      </span>
-                    </div>
-                  </Link>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          </section>
-        )}
-
-        {/* קרוסלת שיעורי וידאו */}
-        {videos.length > 0 && (
-          <section>
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="text-3xl font-bold flex items-center gap-3 text-primary">
-                <Video className="text-secondary" /> שיעורי וידאו אחרונים
-              </h2>
-              <Link href="/videos" className="text-primary font-bold hover:text-secondary transition-colors">לכל הסרטונים ←</Link>
-            </div>
-            <Swiper {...swiperOptions} className="pb-12 px-4">
-              {videos.map((v: any) => (
-                <SwiperSlide key={v._id}>
-                  <Link href={`/videos/${v._id}`}>
-                    <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-slate-100 hover:shadow-xl transition-all cursor-pointer group h-full flex flex-col">
-                      <div className="relative aspect-video bg-slate-100 overflow-hidden">
-                        <img 
-                          src={v.thumbnailUrl || (v.videoUrl?.includes('v=') ? `https://img.youtube.com/vi/${v.videoUrl.split('v=')[1]?.split('&')[0]}/hqdefault.jpg` : '/placeholder-video.jpg')} 
-                          alt={v.title} 
-                          className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" 
-                        />
-                        <div className="absolute inset-0 bg-primary/20 flex items-center justify-center group-hover:bg-primary/10 transition-colors">
-                          <div className="w-14 h-14 bg-white/90 rounded-full flex items-center justify-center text-primary shadow-lg group-hover:scale-110 transition-transform">
-                            <svg className="w-6 h-6 ml-1" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4l12 6-12 6z" /></svg>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="p-6 flex-grow flex flex-col justify-between">
-                        <div>
-                          <span className="text-xs font-bold text-secondary bg-secondary/10 px-3 py-1 rounded-full">{v.category || "כללי"}</span>
-                          <h3 className="font-bold text-lg mt-3 line-clamp-2 text-primary">{v.title}</h3>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          </section>
-        )}
-
-        {/* קרוסלת שאלות ותשובות */}
-        {questions.length > 0 && (
-          <section>
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="text-3xl font-bold flex items-center gap-3 text-primary">
-                <MessageCircle className="text-secondary" /> שאלות ותשובות
-              </h2>
-              <Link href="/ask" className="text-primary font-bold hover:text-secondary transition-colors">לכל השאלות ←</Link>
-            </div>
-            <Swiper {...swiperOptions} className="pb-12 px-4">
-              {questions.map((q: any) => (
-                <SwiperSlide key={q._id}>
-                  <Link href={`/ask/${q._id}`}>
-                    <div className="bg-stone-50 p-8 rounded-3xl border border-stone-200 h-72 flex flex-col justify-between hover:shadow-xl transition-all cursor-pointer group relative overflow-hidden">
-                      <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none">
-                        <MessageCircle size={80} />
-                      </div>
-                      <div className="relative z-10">
-                        <h3 className="text-xl font-bold text-primary mb-3 line-clamp-2">{q.subject}</h3>
-                        <p className="text-slate-600 italic line-clamp-3 font-serif">"{q.questionText}"</p>
-                      </div>
-                      <div className="mt-4 flex items-center justify-between relative z-10">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-xs font-bold">הרב</div>
-                          <span className="text-sm font-bold text-primary">קרא תשובה</span>
-                        </div>
-                        <ArrowLeft size={18} className="text-secondary opacity-0 group-hover:opacity-100 group-hover:-translate-x-2 transition-all" />
-                      </div>
-                    </div>
-                  </Link>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          </section>
-        )}
-
+    <div className="mx-auto mb-14 max-w-2xl text-center">
+      <div className={`mb-4 inline-flex items-center gap-3 text-sm font-bold tracking-[0.2em] ${light ? 'text-secondary' : 'text-accent'}`}>
+        <span className="h-px w-8 bg-secondary" />
+        {eyebrow}
+        <span className="h-px w-8 bg-secondary" />
       </div>
+      <h2 className={`mb-4 text-3xl font-black leading-tight md:text-4xl ${light ? 'text-white' : 'text-primary'}`}>
+        {title}
+      </h2>
+      {description && (
+        <p className={`text-lg leading-relaxed ${light ? 'text-white/80' : 'text-foreground/75'}`}>
+          {description}
+        </p>
+      )}
     </div>
   );
 }
 
-// קומפוננטת כרטיס שירות שעודכנה להיות לחיצה
-function FeatureCard({ href, icon, title, description, linkText }: { href: string, icon: React.ReactNode, title: string, description: string, linkText: string }) {
+/* ============================================================
+   הדף
+   ============================================================ */
+
+export default function HomePage() {
+  const [selectedAmount, setSelectedAmount] = useState<number>(180);
+  const [customAmount, setCustomAmount] = useState('');
+  const [donorName, setDonorName] = useState('');
+  const [dedication, setDedication] = useState('');
+  const [paymentAmount, setPaymentAmount] = useState<number | null>(null);
+  const [newsletterName, setNewsletterName] = useState('');
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterWhatsapp, setNewsletterWhatsapp] = useState('');
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
+  const [newsletterMessage, setNewsletterMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const finalAmount = customAmount ? Number(customAmount) : selectedAmount;
+  const isAmountValid = Number.isFinite(finalAmount) && finalAmount > 0;
+
+  const openPayment = () => {
+    if (!isAmountValid) return;
+    setPaymentAmount(finalAmount);
+  };
+
+  const handleNewsletterSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setNewsletterMessage(null);
+
+    const payload = {
+      name: newsletterName,
+      email: newsletterEmail,
+      whatsapp: newsletterWhatsapp,
+      source: 'homepage',
+    };
+
+    setNewsletterSubmitting(true);
+    try {
+      const response = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.error || 'ההרשמה נכשלה');
+      }
+
+      setNewsletterMessage({ type: 'success', text: data?.message || 'נרשמת בהצלחה לרשימת התפוצה' });
+      setNewsletterName('');
+      setNewsletterEmail('');
+      setNewsletterWhatsapp('');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'ההרשמה נכשלה';
+      setNewsletterMessage({ type: 'error', text: message });
+    } finally {
+      setNewsletterSubmitting(false);
+    }
+  };
+
   return (
-    <Link href={href} className="block group">
-      <motion.div 
-        whileHover={{ y: -10 }}
-        className="p-10 bg-white rounded-3xl shadow-sm border border-muted flex flex-col items-start gap-4 hover:shadow-xl transition-all h-full"
-      >
-        <div className="p-4 bg-muted rounded-2xl text-primary group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-          {icon}
+    <div className="overflow-hidden pb-24 md:pb-0">
+      {/* ================= HERO ================= */}
+      <section className="relative overflow-hidden bg-primary text-white">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(197,160,89,0.28),transparent_45%),radial-gradient(circle_at_10%_90%,rgba(197,160,89,0.18),transparent_40%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-l from-transparent via-secondary to-transparent" />
+
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-36 md:grid-cols-12 md:pb-32 md:pt-44">
+          <div className="space-y-7 text-center md:col-span-7 md:text-right">
+            <span className="inline-flex items-center gap-2 rounded-full border border-secondary/50 bg-white/5 px-4 py-1.5 text-xs font-bold tracking-[0.18em] text-secondary backdrop-blur">
+              המרכז להלכות בין אדם לחברו
+            </span>
+
+            <h1 className="text-6xl font-black leading-[1.05] text-white md:text-7xl">
+              לרעך <span className="text-gradient-gold">כמוך</span>
+            </h1>
+
+            <p className="mx-auto max-w-xl text-lg leading-relaxed text-white/85 md:mx-0 md:text-xl">
+              הלכות בין אדם לחברו בשפה ברורה ונגישה. שאלות ותשובות, הלכה יומית
+              ושיעורים, כדי שנדע איך לנהוג בכל יום מחדש.
+            </p>
+
+            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-bold text-white/90 md:justify-start">
+              {['הלכה יומית', 'שאלות ותשובות'].map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-secondary text-primary">
+                    <Check size={12} strokeWidth={3} />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col justify-center gap-4 pt-2 sm:flex-row md:justify-start">
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-secondary px-8 py-4 font-black text-primary shadow-[0_10px_30px_rgba(197,160,89,0.35)] transition-all hover:-translate-y-0.5 hover:bg-[#d4b273]"
+              >
+                <Smartphone size={18} />
+                הצטרפו להלכה היומית
+              </a>
+              <a
+                href="#donation-section"
+                className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/40 px-8 py-4 font-bold text-white transition-all hover:border-secondary hover:text-secondary"
+              >
+                <Heart size={18} />
+                שותפות בכולל
+              </a>
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-sm md:col-span-5 md:max-w-md">
+            <div className="absolute -inset-8 rounded-[3rem] bg-secondary/25 blur-3xl" />
+            <div className="relative rounded-[2.25rem] border border-secondary/50 bg-gradient-to-b from-[#fffdf5] to-[#f3e5ab] p-4 shadow-2xl">
+              <div className="rounded-[1.75rem] border border-secondary/30 bg-white p-8">
+                <Image
+                  src={IMAGES.logo}
+                  alt="לוגו לרעך כמוך"
+                  width={800}
+                  height={800}
+                  priority
+                  className="h-auto w-full"
+                />
+              </div>
+            </div>
+          </div>
         </div>
-        <h3 className="text-2xl font-bold text-primary">{title}</h3>
-        <p className="text-foreground/70 leading-relaxed">{description}</p>
-        <div className="text-secondary font-bold flex items-center gap-2 mt-auto group-hover:gap-4 transition-all">
-          {linkText} <ArrowLeft size={18} />
+      </section>
+
+      
+
+      {/* ================= BENEFITS ================= */}
+      <section className="bg-white py-24">
+        <div className="mx-auto max-w-6xl px-6">
+          <SectionHeader
+            eyebrow="מה תמצאו כאן"
+            title="לימוד הלכה שמלווה אתכם יום-יום"
+          />
+
+          <div className="grid gap-8 md:grid-cols-3">
+            {FEATURES.map((f, i) => (
+              <div
+                key={f.title}
+                className="group relative overflow-hidden rounded-[2rem] border border-secondary/20 bg-background p-8 transition-all duration-300 hover:-translate-y-1 hover:border-secondary/60 hover:shadow-[0_20px_50px_rgba(128,0,0,0.10)]"
+              >
+                <span className="absolute -top-4 -left-2 text-[7rem] font-black leading-none text-secondary/10 select-none">
+                  {i + 1}
+                </span>
+                <div className="relative mb-7 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-secondary shadow-lg transition-transform duration-300 group-hover:scale-105">
+                  <f.icon size={28} />
+                </div>
+                <h3 className="relative mb-3 text-xl font-black text-primary">{f.title}</h3>
+                <p className="relative leading-relaxed text-foreground/75">{f.text}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </motion.div>
-    </Link>
+      </section>
+
+      {/* ================= DAILY HALACHA ================= */}
+      <section className="bg-background py-24">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-16 grid items-center gap-12 md:grid-cols-2">
+            <div className="space-y-5 text-center md:text-right">
+              <p className="text-sm font-bold tracking-[0.2em] text-accent">הלכה יומית</p>
+              <h2 className="text-3xl font-black leading-tight text-primary md:text-4xl">
+                הלכה אחת ביום, שנשמרת לכל היום
+              </h2>
+              <p className="text-lg leading-relaxed text-foreground/80">
+                ההלכה היומית מגיעה אליכם בצורה קצרה וברורה, כך שאפשר לקרוא אותה בדקה
+                ולהתחיל את היום עם מחשבה טובה ומעשה נכון.
+              </p>
+            </div>
+
+            <ol className="relative space-y-6 text-right">
+              <span className="absolute bottom-6 right-5 top-6 w-px bg-secondary/40" />
+              {STEPS.map((s) => (
+                <li key={s.n} className="relative flex items-start gap-5">
+                  <span className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-black text-secondary shadow-md ring-4 ring-background">
+                    {s.n}
+                  </span>
+                  <div className="pt-1">
+                    <h4 className="mb-1 text-lg font-black text-primary">{s.title}</h4>
+                    <p className="leading-relaxed text-foreground/70">{s.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="grid grid-cols-2 gap-5 md:grid-cols-5 md:gap-6">
+            {HALACHA_SCREENS.map((img, i) => (
+              <div
+                key={img.src}
+                className={`group rounded-[1.75rem] border border-secondary/30 bg-white p-2.5 shadow-[0_15px_40px_rgba(44,26,26,0.12)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_25px_50px_rgba(128,0,0,0.18)] ${
+                  i % 2 === 1 ? 'md:translate-y-6' : ''
+                }`}
+              >
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  width={800}
+                  height={800}
+                  className="h-auto w-full rounded-2xl"
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-16 text-center">
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-9 py-4 font-bold text-white shadow-lg shadow-[#25d366]/30 transition-all hover:-translate-y-0.5 hover:bg-[#1ebe5b]"
+            >
+              <MessageCircle size={18} />
+              הצטרפו לערוץ ההלכה היומית
+            </a>
+          </div>
+        </div>
+      </section>
+
+
+
+      {/* ================= NEWSLETTER ================= */}
+      <section id="join-newsletter" className="scroll-mt-24 bg-background py-24">
+        <div className="mx-auto max-w-5xl px-6">
+          <div className="grid gap-10 overflow-hidden rounded-[2.5rem] border border-secondary/25 bg-white p-8 shadow-[0_25px_70px_rgba(128,0,0,0.10)] md:grid-cols-[1.1fr_0.9fr] md:p-12">
+            <div className="space-y-6 text-center md:text-right">
+              <p className="text-sm font-bold tracking-[0.2em] text-accent">הצטרפו לרשימת התפוצה</p>
+              <h2 className="text-3xl font-black leading-tight text-primary md:text-4xl">
+                קבלו את ההלכה היומית ישירות אליכם
+              </h2>
+              <p className="text-lg leading-relaxed text-foreground/75">
+                הירשמו במייל או בוואטסאפ ותקבלו מדי יום מחשבה תורנית קצרה, ברורה ומעשית.
+              </p>
+              <div className="flex flex-wrap justify-center gap-3 text-sm font-bold text-primary md:justify-start">
+                <span className="inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-[#fffaf0] px-4 py-2">
+                  <Mail size={14} className="text-secondary" /> מייל
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-[#fffaf0] px-4 py-2">
+                  <MessageCircle size={14} className="text-secondary" /> וואטסאפ
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-[#fffaf0] px-4 py-2">
+                  <Check size={14} className="text-secondary" /> ללא עומס
+                </span>
+              </div>
+            </div>
+
+            <form
+              onSubmit={handleNewsletterSubmit}
+              className="space-y-5 rounded-[2rem] border border-secondary/20 bg-gradient-to-b from-[#fffdf8] to-[#f8f1e3] p-6 md:p-7"
+            >
+              <div>
+                <label htmlFor="newsletterName" className={LABEL_CLASS}>שם (לא חובה)</label>
+                <input
+                  id="newsletterName"
+                  type="text"
+                  value={newsletterName}
+                  onChange={(e) => setNewsletterName(e.target.value)}
+                  placeholder="הקלידו שם"
+                  className={FIELD_CLASS}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="newsletterEmail" className={LABEL_CLASS}>אימייל</label>
+                <input
+                  id="newsletterEmail"
+                  type="email"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className={FIELD_CLASS}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="newsletterWhatsapp" className={LABEL_CLASS}>מספר וואטסאפ</label>
+                <input
+                  id="newsletterWhatsapp"
+                  type="tel"
+                  value={newsletterWhatsapp}
+                  onChange={(e) => setNewsletterWhatsapp(e.target.value)}
+                  placeholder="05x-xxx-xxxx"
+                  className={FIELD_CLASS}
+                />
+              </div>
+
+              {newsletterMessage && (
+                <div
+                  className={`rounded-2xl border px-4 py-3 text-sm font-bold ${
+                    newsletterMessage.type === 'success'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                      : 'border-red-200 bg-red-50 text-red-700'
+                  }`}
+                >
+                  {newsletterMessage.text}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={newsletterSubmitting}
+                className="w-full rounded-2xl bg-primary px-5 py-4 text-lg font-black text-white shadow-lg transition hover:bg-[#600000] disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {newsletterSubmitting ? 'שולח...' : 'הצטרפות לרשימת התפוצה'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= TESTIMONIALS ================= */}
+      <section className="bg-white py-24">
+        <div className="mx-auto max-w-6xl px-6">
+          <SectionHeader
+            eyebrow="עדויות"
+            title="מה אומרים המשתמשים והלומדים?"
+            description="התרשמויות ממקבלי ההלכה היומית ושותפי הדרך"
+          />
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {TESTIMONIALS.map((t) => (
+              <figure
+                key={t.name}
+                className="relative flex flex-col rounded-[2rem] border border-secondary/20 bg-background p-8 shadow-sm transition hover:shadow-lg"
+              >
+                <Quote size={36} className="mb-5 text-secondary/60" />
+                <div className="mb-5 flex gap-1 text-secondary">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} size={15} fill="currentColor" />
+                  ))}
+                </div>
+                <blockquote className="flex-1 text-base italic leading-relaxed text-foreground/80">
+                  {t.quote}
+                </blockquote>
+                <figcaption className="mt-6 flex items-center gap-3 border-t border-secondary/20 pt-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-black text-secondary">
+                    {t.name.charAt(0)}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-black text-primary">{t.name}</span>
+                    <span className="block text-xs text-foreground/60">{t.place}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= BOOK SERIES ================= */}
+      <section className="relative overflow-hidden bg-primary py-24 text-white">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(197,160,89,0.22),transparent_40%),radial-gradient(circle_at_90%_90%,rgba(197,160,89,0.15),transparent_40%)]" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 md:grid-cols-2">
+          <div className="order-2 space-y-6 text-center md:order-1 md:text-right">
+            <p className="text-sm font-bold tracking-[0.2em] text-secondary">סדרת הספרים</p>
+            <h2 className="text-3xl font-black leading-tight text-white md:text-4xl">
+              סדרת <span className="text-gradient-gold">לרעך כמוך</span>
+            </h2>
+            <p className="text-lg leading-relaxed text-white/85">
+              סדרה של כרכים המעמידה לפני הקורא את הלכות בין אדם לחברו בסדר מסודר
+              ובשפה ברורה, לעיון, ללימוד ולשימוש יומיומי.
+            </p>
+            <ul className="space-y-4 pt-2 text-white/90">
+              <li className="flex items-center justify-center gap-4 md:justify-start">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-secondary/40 bg-white/5">
+                  <BookOpen size={18} className="text-secondary" />
+                </span>
+                לימוד שיטתי לפי נושאים
+              </li>
+              <li className="flex items-center justify-center gap-4 md:justify-start">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-secondary/40 bg-white/5">
+                  <Users size={18} className="text-secondary" />
+                </span>
+                מתאים ללומדים מכל הרמות
+              </li>
+            </ul>
+          </div>
+
+          <div className="order-1 mx-auto w-full max-w-sm md:order-2">
+            <div className="relative rounded-[2.25rem] border border-secondary/50 bg-white/5 p-3 shadow-2xl backdrop-blur">
+              <Image
+                src={IMAGES.series}
+                alt="כרכי סדרת לרעך כמוך"
+                width={600}
+                height={600}
+                className="h-auto w-full rounded-[1.75rem]"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= DONATION ================= */}
+      <section id="donation-section" className="scroll-mt-24 bg-background py-24">
+        <div className="mx-auto max-w-3xl px-6">
+          <SectionHeader
+            eyebrow="שותפות"
+            title="שותפות בכולל הערב"
+            description="כל שותפות מאפשרת להמשיך להפיץ את הלכות בין אדם לחברו, ללמוד ולהעמיק. בחרו סכום או הזינו סכום אחר."
+          />
+
+          <div className="overflow-hidden rounded-[2.5rem] border border-secondary/25 bg-white shadow-[0_25px_70px_rgba(128,0,0,0.10)]">
+            <div className="h-1.5 bg-gradient-to-l from-accent via-secondary to-primary" />
+
+            <div className="p-8 md:p-12">
+              <p className="mb-4 text-sm font-bold text-primary">בחרו סכום</p>
+              <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+                {AMOUNTS.map((amt) => {
+                  const active = selectedAmount === amt && !customAmount;
+                  return (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => {
+                        setSelectedAmount(amt);
+                        setCustomAmount('');
+                      }}
+                      aria-pressed={active}
+                      className={`rounded-2xl border-2 py-4 text-lg font-black transition-all ${
+                        active
+                          ? 'border-primary bg-primary text-white shadow-lg ring-4 ring-secondary/30'
+                          : 'border-secondary/30 bg-white text-primary hover:-translate-y-0.5 hover:border-secondary'
+                      }`}
+                    >
+                      ₪{amt}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative">
+                <input
+                  type="number"
+                  min={1}
+                  inputMode="numeric"
+                  placeholder="סכום אחר"
+                  value={customAmount}
+                  onChange={(e) => setCustomAmount(e.target.value)}
+                  className="w-full rounded-2xl border-2 border-secondary/30 bg-[#fffdfb] px-5 py-4 text-center text-lg font-bold text-primary outline-none transition placeholder:font-normal placeholder:text-foreground/40 focus:border-secondary focus:ring-4 focus:ring-secondary/15"
+                />
+                <span className="pointer-events-none absolute end-5 top-1/2 -translate-y-1/2 font-black text-secondary">
+                  ₪
+                </span>
+              </div>
+
+              <div className="mt-8 grid gap-4 md:grid-cols-2">
+                <div>
+                  <label htmlFor="donorName" className={LABEL_CLASS}>שם התורם</label>
+                  <input
+                    id="donorName"
+                    type="text"
+                    value={donorName}
+                    onChange={(e) => setDonorName(e.target.value)}
+                    className={FIELD_CLASS}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="dedication" className={LABEL_CLASS}>הקדשה (לא חובה)</label>
+                  <input
+                    id="dedication"
+                    type="text"
+                    value={dedication}
+                    onChange={(e) => setDedication(e.target.value)}
+                    className={FIELD_CLASS}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={openPayment}
+                disabled={!isAmountValid}
+                className="mt-8 w-full rounded-2xl bg-accent py-4 text-lg font-black text-white shadow-[0_12px_30px_rgba(180,83,9,0.30)] transition-all hover:-translate-y-0.5 hover:bg-[#92400e] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+              >
+                {isAmountValid ? `המשך לתשלום של ₪${finalAmount}` : 'יש לבחור סכום'}
+              </button>
+
+              <p className="mt-5 flex items-center justify-center gap-2 text-xs text-foreground/60">
+                <ShieldCheck size={14} className="text-success" />
+                התשלום מתבצע בדף מאובטח של נדרים פלוס
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= FINAL CTA ================= */}
+      <section className="relative overflow-hidden bg-primary py-24 text-white">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(197,160,89,0.25),transparent_55%)]" />
+        <div className="relative mx-auto max-w-3xl space-y-7 px-6 text-center">
+          <span className="mx-auto block h-px w-16 bg-secondary" />
+          <h2 className="text-3xl font-black leading-tight text-white md:text-5xl">
+            מוזמנים להצטרף<br />למעגל הלומדים
+          </h2>
+          <p className="mx-auto max-w-xl text-lg leading-relaxed text-white/85">
+            התחילו היום. הצטרפות לערוץ לוקחת שניות, וההלכה היומית כבר מחכה לכם.
+          </p>
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-secondary px-10 py-4 font-black text-primary shadow-[0_10px_30px_rgba(197,160,89,0.35)] transition-all hover:-translate-y-0.5 hover:bg-[#d4b273]"
+          >
+            <Smartphone size={18} />
+            להצטרפות לערוץ
+          </a>
+        </div>
+      </section>
+
+      {/* ================= MOBILE STICKY CTA ================= */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-secondary/30 bg-white/95 p-3 backdrop-blur md:hidden">
+        <a
+          href="#donation-section"
+          className="flex items-center justify-center gap-2 rounded-xl bg-accent py-3.5 text-center font-black text-white shadow-lg"
+        >
+          <Heart size={16} />
+          שותפות בכולל
+        </a>
+      </div>
+
+      {/* ================= PAYMENT MODAL ================= */}
+      {paymentAmount !== null && (
+        <NedarimFrame
+          amount={paymentAmount}
+          donorName={donorName}
+          dedication={dedication}
+          onClose={() => setPaymentAmount(null)}
+        />
+      )}
+    </div>
   );
 }

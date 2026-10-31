@@ -1,82 +1,86 @@
-// דף הניהול
+﻿// דף הניהול
 "use client";
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { 
-  MessageCircle, 
-  BookOpen, 
-  Video, 
-  Mail, 
-  Settings, 
-  LogOut,
-  PlusCircle,
+import {
+  BookOpen,
+  LayoutDashboard,
   List,
-  LayoutDashboard
+  LogOut,
+  Mail,
+  MessageCircle,
+  PlusCircle,
+  Settings,
+  Users,
+  Video,
 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AdminDashboard() {
   const adminModules = [
-    { 
-      title: "שאלות ותשובות", 
-      desc: "מענה לשאלות ופרסום לשו״ת הציבורי", 
-      icon: <MessageCircle size={28} />, 
-      color: "bg-primary/10 text-primary",
-      link: "/admin/questions"
+    {
+      title: 'שאלות ותשובות',
+      desc: 'מענה לשאלות ופרסום לשו״ת הציבורי',
+      icon: <MessageCircle size={28} />,
+      color: 'bg-primary/10 text-primary',
+      link: '/admin/questions',
     },
-    { 
-      title: "הלכה יומית", 
-      desc: "הוספה ועריכה של הלכות לפי תאריך", 
-      icon: <BookOpen size={28} />, 
-      color: "bg-secondary/20 text-primary",
-      link: "/admin/halacha"
+    {
+      title: 'הלכה יומית',
+      desc: 'הוספה ועריכה של הלכות לפי תאריך',
+      icon: <BookOpen size={28} />,
+      color: 'bg-secondary/20 text-primary',
+      link: '/admin/halacha',
     },
-    { 
-      title: "שיעורי וידאו", 
-      desc: "ניהול סרטוני יוטיוב וקטגוריות", 
-      icon: <Video size={28} />, 
-      color: "bg-primary/10 text-primary",
-      link: "/admin/videos"
+    {
+      title: 'שיעורי וידאו',
+      desc: 'ניהול סרטוני יוטיוב וקטגוריות',
+      icon: <Video size={28} />,
+      color: 'bg-primary/10 text-primary',
+      link: '/admin/videos',
     },
-    { 
-      title: "פניות צור קשר", 
-      desc: "צפייה בהודעות כלליות מהאתר", 
-      icon: <Mail size={28} />, 
-      color: "bg-secondary/20 text-primary",
-      link: "/admin/contact-leads"
-    }
+    {
+      title: 'רשימת תפוצה',
+      desc: 'צפייה והרשמה למי שנרשם במייל או בוואטסאפ',
+      icon: <Users size={28} />,
+      color: 'bg-secondary/20 text-primary',
+      link: '/admin/subscribers',
+    },
+    {
+      title: 'פניות צור קשר',
+      desc: 'צפייה בהודעות כלליות מהאתר',
+      icon: <Mail size={28} />,
+      color: 'bg-primary/10 text-primary',
+      link: '/admin/contact-leads',
+    },
   ];
 
   return (
     <div className="min-h-screen bg-[#f8f9fa] text-right" dir="rtl">
-      
-      {/* Header / Hero Section */}
-      <section className="bg-primary pt-24 pb-20 px-6 relative overflow-hidden shadow-lg">
-         {/* אלמנט עיצובי ברקע */}
-         <div className="absolute left-0 top-0 w-64 h-64 bg-white/5 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
-         
-         <div className="container mx-auto max-w-6xl relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <LayoutDashboard className="text-secondary" size={24} />
-                <span className="text-secondary font-bold tracking-widest text-sm uppercase">פאנל ניהול</span>
-              </div>
-              <h1 className="text-4xl md:text-5xl font-black text-white mb-2">מרכז שליטה</h1>
-              <p className="text-white/60 italic text-lg">"עולם חסד יבנה" — ניהול תוכן האתר</p>
-            </div>
+      <section className="relative overflow-hidden bg-primary pt-24 pb-20 px-6 shadow-lg">
+        <div className="absolute left-0 top-0 w-64 h-64 bg-white/5 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
 
-            <button className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-2xl font-bold transition-all border border-white/10 backdrop-blur-sm">
-              <LogOut size={20} className="text-secondary" /> יציאה מהמערכת
-            </button>
-         </div>
+        <div className="container mx-auto max-w-6xl relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div>
+            <div className="flex items-center gap-3 mb-4">
+              <LayoutDashboard className="text-secondary" size={24} />
+              <span className="text-secondary font-bold tracking-widest text-sm uppercase">פאנל ניהול</span>
+            </div>
+            <h1 className="text-4xl md:text-5xl font-black text-white mb-2">מרכז שליטה</h1>
+            <p className="text-white/60 italic text-lg">"עולם חסד יבנה" — ניהול תוכן האתר</p>
+          </div>
+
+          <button className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-2xl font-bold transition-all border border-white/10 backdrop-blur-sm">
+            <LogOut size={20} className="text-secondary" /> יציאה מהמערכת
+          </button>
+        </div>
       </section>
 
-      {/* Main Content */}
       <div className="container mx-auto max-w-6xl px-6 -translate-y-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {adminModules.map((module, idx) => (
-            <motion.div 
+            <motion.div
               key={idx}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -90,16 +94,16 @@ export default function AdminDashboard() {
               <div className="flex-1">
                 <h2 className="text-2xl font-black text-primary mb-2 transition-colors group-hover:text-secondary">{module.title}</h2>
                 <p className="text-foreground/60 mb-8 font-medium leading-relaxed">{module.desc}</p>
-                
+
                 <div className="flex flex-wrap gap-3">
-                  <Link 
-                    href={module.link} 
+                  <Link
+                    href={module.link}
                     className="bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-black flex items-center gap-2 hover:bg-primary/90 transition-all shadow-md"
                   >
                     <List size={18}/> ניהול רשימה
                   </Link>
-                  <Link 
-                    href={`${module.link}/new`} 
+                  <Link
+                    href={`${module.link}/new`}
                     className="bg-secondary/10 text-primary border border-secondary/20 px-6 py-2.5 rounded-xl text-sm font-black flex items-center gap-2 hover:bg-secondary/20 transition-all"
                   >
                     <PlusCircle size={18}/> הוספת חדש
@@ -110,7 +114,6 @@ export default function AdminDashboard() {
           ))}
         </div>
 
-        {/* קישור הגדרות מעוצב כ-Card רחב */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -132,7 +135,6 @@ export default function AdminDashboard() {
           </Link>
         </motion.div>
 
-        {/* Footer Info */}
         <p className="mt-12 text-center text-foreground/30 text-sm font-medium">
           מערכת ניהול תוכן — לרעך כמוך © {new Date().getFullYear()}
         </p>

@@ -28,7 +28,6 @@
   --color-success: var(--color-whatsapp);
 
   /* פונטים */
-  --font-assistant: var(--font-assistant);
   --font-sans: var(--font-assistant), ui-sans-serif, system-ui;
 }
 
@@ -65,7 +64,8 @@ body {
 
 /* הוספת מחלקה לטקסט מוזהב יוקרתי */
 .text-gradient-gold {
-  background: linear-gradient(to bottom right, #c5a059, #f3e5ab, #8a6d3b);
+  background: linear-gradient(135deg, #f8df9a 0%, #e7b95d 35%, #c98c2c 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 1px rgba(0, 0, 0, 0.12);
 }

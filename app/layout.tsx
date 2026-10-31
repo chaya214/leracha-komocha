@@ -13,7 +13,7 @@ const assistant = Assistant({
 
 export const metadata: Metadata = {
   title: "לרעך כמוך | המרכז להלכות בין אדם לחברו",
-  description: "המרכז העולמי לסדרת ספרי 'לרעך כמוך'. שאלות ותשובות בהלכה, שיעורים, הלכה יומית ורכישת הכרכים החדשים בנושאי בין אדם לחברו וחושן משפט.",
+  description: "המרכז העולמי 'לרעך כמוך' הלכה יומית, כולל ערב, וסדרת הספרים בנושאי בין אדם לחברו.",
 };
 
 export default function RootLayout({
