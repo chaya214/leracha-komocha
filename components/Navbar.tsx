@@ -3,7 +3,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Mail, MessageCircle, Sparkles } from 'lucide-react';
 
 const EMAIL = 'daf1gmara@gmail.com';
@@ -20,7 +19,7 @@ export default function Navbar() {
         {/* ימין: לוגו ושם האתר (ראשון ב-DOM, ולכן בצד ימין ב-RTL) */}
         <Link href="/" className="group flex shrink-0 items-center gap-3">
           <div className="relative h-11 w-11 overflow-hidden rounded-full border-2 border-[#c5a059] bg-[#fdfaf6] shadow-md transition-transform group-hover:scale-105">
-            <Image src="/logo.png" alt="לרעך כמוך - בין אדם לחברו" fill className="object-cover" />
+            <img src="/logo.png" alt="לרעך כמוך - בין אדם לחברו" className="h-full w-full object-cover" />
           </div>
           <div className="flex flex-col items-end">
             <span className="text-xl font-black tracking-tight text-[#800000] md:text-2xl">
@@ -44,8 +43,13 @@ export default function Navbar() {
             <span className={UNDERLINE_CLASS} />
           </Link>
 
+          <a href="#donation-section" className={NAV_LINK_CLASS}>
+            שותפות בכולל
+            <span className={UNDERLINE_CLASS} />
+          </a>
+
           <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className={NAV_LINK_CLASS}>
-           קישור לקבוצת הוואטסאפ
+            קישור לקבוצת הוואטסאפ
             <span className={UNDERLINE_CLASS} />
           </a>
         </div>

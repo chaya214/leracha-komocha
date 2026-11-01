@@ -6,7 +6,6 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Grid, List, Filter, ChevronLeft, Search, Clock } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
 
 interface Video {
   _id: string;
@@ -167,11 +166,10 @@ export default function VideosPage() {
                         {/* Thumbnail */}
                         <div className={`relative overflow-hidden bg-primary ${viewMode === 'list' ? 'md:w-72 aspect-video' : 'aspect-video'}`}>
                           {videoId ? (
-                            <Image
+                            <img
                               src={`https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`}
                               alt={video.title}
-                              fill
-                              className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-90"
+                              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center"><Play size={40} className="text-secondary" /></div>

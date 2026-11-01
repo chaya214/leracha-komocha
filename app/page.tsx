@@ -664,7 +664,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
 import {
   MessageCircle,
   Video,
@@ -1008,12 +1007,9 @@ export default function HomePage() {
             <div className="absolute -inset-8 rounded-[3rem] bg-secondary/25 blur-3xl" />
             <div className="relative rounded-[2.25rem] border border-secondary/50 bg-gradient-to-b from-[#fffdf5] to-[#f3e5ab] p-4 shadow-2xl">
               <div className="rounded-[1.75rem] border border-secondary/30 bg-white p-8">
-                <Image
+                <img
                   src={IMAGES.logo}
                   alt="לוגו לרעך כמוך"
-                  width={800}
-                  height={800}
-                  priority
                   className="h-auto w-full"
                 />
               </div>
@@ -1126,11 +1122,9 @@ export default function HomePage() {
                   i % 2 === 1 ? 'md:translate-y-6' : ''
                 }`}
               >
-                <Image
+                <img
                   src={img.src}
                   alt={img.alt}
-                  width={800}
-                  height={800}
                   className="h-auto w-full rounded-2xl"
                 />
               </div>
@@ -1169,9 +1163,6 @@ export default function HomePage() {
                 </span>
                 <span className="inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-[#fffaf0] px-4 py-2">
                   <MessageCircle size={14} className="text-secondary" /> וואטסאפ
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-[#fffaf0] px-4 py-2">
-                  <Check size={14} className="text-secondary" /> ללא עומס
                 </span>
               </div>
             </div>
@@ -1278,11 +1269,9 @@ export default function HomePage() {
 
           <div className="order-1 mx-auto w-full max-w-sm md:order-2">
             <div className="relative rounded-[2.25rem] border border-secondary/50 bg-white/5 p-3 shadow-2xl backdrop-blur">
-              <Image
+              <img
                 src={IMAGES.series}
                 alt="כרכי סדרת לרעך כמוך"
-                width={600}
-                height={600}
                 className="h-auto w-full rounded-[1.75rem]"
               />
             </div>
@@ -1458,17 +1447,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* ================= MOBILE STICKY CTA ================= */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-secondary/30 bg-white/95 p-3 backdrop-blur md:hidden">
-        <a
-          href="#donation-section"
-          className="flex items-center justify-center gap-2 rounded-xl bg-accent py-3.5 text-center font-black text-white shadow-lg"
-        >
-          <Heart size={16} />
-          שותפות בכולל
-        </a>
-      </div>
 
       {/* ================= PAYMENT MODAL ================= */}
       {paymentAmount !== null && (
