@@ -1,71 +1,98 @@
 @import "tailwindcss";
 
 :root {
-  /* רקע וטקסט בסיסי */
-  --background: #fdfaf6;    /* קרם-נייר עדין מאוד (יותר חם מלבן) */
-  --foreground: #2c1a1a;    /* חום כהה מאוד (במקום שחור) - משתלב עם האדום */
-  
-  /* פלטת המותג מהפרסומת - "לרעך כמוך" */
-  --color-brand-wine: #800000;    /* אדום יין/בורדו עמוק - צבע הכריכה והכותרות */
-  --color-brand-gold: #c5a059;    /* זהב עמוק - לעיטורים ודגשים */
-  --color-brand-gold-light: #f3e5ab; /* זהב בהיר/שנהב לרקעים של כרטיסים */
-  --color-brand-accent: #b45309;  /* ברונזה לכפתורים */
-  --color-whatsapp: #25d366;      /* ירוק וואטסאפ */
-  
-  /* צבעי נייר/ספר */
-  --color-book-page: #fffdf5;     
+  /* الخلفيات والنصوص الأساسية */
+  --background: #fdfaf6;
+  --foreground: #2c1a1a;
+
+  /* لوحة ألوان العلامة */
+  --color-brand-wine: #800000;
+  --color-brand-gold: #c5a059;
+  --color-brand-gold-light: #f3e5ab;
+  --color-brand-accent: #b45309;
+  --color-whatsapp: #25d366;
+
+  --color-book-page: #fffdf5;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  
-  /* חיבור השמות ל-Tailwind Utility Classes */
+
   --color-primary: var(--color-brand-wine);
   --color-secondary: var(--color-brand-gold);
   --color-accent: var(--color-brand-accent);
   --color-muted: var(--color-brand-gold-light);
   --color-success: var(--color-whatsapp);
 
-  /* פונטים */
   --font-sans: var(--font-assistant), ui-sans-serif, system-ui;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-assistant), sans-serif;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* كل القواعد الأساسية داخل @layer base كي لا تتغلب على كلاسات Tailwind (مثل text-white) */
+@layer base {
+  html {
+    direction: rtl;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-assistant), sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-brand-wine);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-gold-light);
+    color: var(--color-brand-wine);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-html {
-  direction: rtl;
-  scroll-behavior: smooth;
-}
-
-/* עיצוב כותרות גלובלי - עכשיו בבורדו יוקרתי */
-h1, h2, h3 {
-  color: var(--color-brand-wine);
-  font-weight: 700;
-}
-
-/* בחירת טקסט בצבעי הבורדו והזהב */
-::selection {
-  background-color: var(--color-brand-gold-light);
-  color: var(--color-brand-wine);
-}
-
-/* שיפור חוויית הגלילה */
-body {
-  overflow-x: hidden;
-}
-
-/* הוספת מחלקה לטקסט מוזהב יוקרתי */
+/* טקסט מוזהב לכותרות על רקע כהה */
 .text-gradient-gold {
   background: linear-gradient(135deg, #f8df9a 0%, #e7b95d 35%, #c98c2c 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 1px rgba(0, 0, 0, 0.12);
+  color: transparent;
+}
+
+/* כניסה עדינה להחלפת השאלות בדף הפתיחה */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out both;
 }
