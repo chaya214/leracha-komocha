@@ -3,7 +3,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Mail, MessageCircle, Sparkles } from 'lucide-react';
+import { Mail, PackageCheck, Sparkles } from 'lucide-react';
 
 const EMAIL = 'daf1gmara@gmail.com';
 const WHATSAPP_URL = 'https://chat.whatsapp.com/J0mNOamOgjFIOAbePx8XoR';
@@ -32,7 +32,7 @@ export default function Navbar() {
         </Link>
 
         {/* מרכז: קישורים (מסך גדול) */}
-        <div className="hidden items-center gap-8 text-sm font-bold text-[#800000] lg:flex">
+        <div className="hidden items-center gap-6 text-sm font-bold text-[#800000] lg:flex">
           <Link href="/" className={NAV_LINK_CLASS}>
             בית
             <span className={UNDERLINE_CLASS} />
@@ -48,6 +48,11 @@ export default function Navbar() {
             <span className={UNDERLINE_CLASS} />
           </a>
 
+          <Link href="/halacha-package" className={NAV_LINK_CLASS}>
+            ערכה להלכה יומית
+            <span className={UNDERLINE_CLASS} />
+          </Link>
+
           <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className={NAV_LINK_CLASS}>
             קישור לקבוצת הוואטסאפ
             <span className={UNDERLINE_CLASS} />
@@ -56,6 +61,15 @@ export default function Navbar() {
 
         {/* שמאל: מייל וכפתור הרשמה */}
         <div className="flex items-center gap-2">
+          <Link
+            href="/halacha-package"
+            aria-label="בקשת ערכה להלכה היומית"
+            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#c5a059]/40 bg-[#fffaf0] px-3 text-xs font-black text-[#800000] lg:hidden"
+          >
+            <PackageCheck size={14} className="text-[#c5a059]" />
+            ערכה
+          </Link>
+
           <a
             href={`mailto:${EMAIL}`}
             aria-label={`שלחו מייל לכתובת ${EMAIL}`}

@@ -13,6 +13,7 @@ const QUICK_LINKS = [
   { label: 'דף הבית', href: '/' },
   { label: 'הירשמו להלכה היומית', href: '/#join-newsletter' },
   { label: 'שותפות בכולל', href: '/#donation-section' },
+  { label: 'ערכה להלכה היומית', href: '/halacha-package' },
 ];
 
 const COLUMN_TITLE_CLASS = 'mb-6 flex items-center justify-center gap-2 text-sm font-black tracking-wide text-white md:justify-start';

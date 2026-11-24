@@ -11,6 +11,7 @@ import {
   Mail,
   MessageCircle,
   PlusCircle,
+  PackageCheck,
   Settings,
   Users,
   Video,
@@ -46,6 +47,13 @@ export default function AdminDashboard() {
       icon: <Users size={28} />,
       color: 'bg-secondary/20 text-primary',
       link: '/admin/subscribers',
+    },
+    {
+      title: 'תרומות ובקשות ערכה',
+      desc: 'צפייה בתורמים, סוג התרומה ופרטי מי שביקש ערכה לבית',
+      icon: <PackageCheck size={28} />,
+      color: 'bg-primary/10 text-primary',
+      link: '/admin/donation-requests',
     },
     {
       title: 'פניות צור קשר',

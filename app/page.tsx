@@ -839,6 +839,14 @@ export default function HomePage() {
   const [donorName, setDonorName] = useState('');
   const [dedication, setDedication] = useState('');
   const [paymentAmount, setPaymentAmount] = useState<number | null>(null);
+  const [donationType, setDonationType] = useState<'kollel' | 'halacha'>('kollel');
+  const [wantsPackage, setWantsPackage] = useState(false);
+  const [packageAddress, setPackageAddress] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [requestId, setRequestId] = useState('');
+  const [donationSubmitting, setDonationSubmitting] = useState(false);
+  const [donationError, setDonationError] = useState('');
   const [newsletterName, setNewsletterName] = useState('');
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterWhatsapp, setNewsletterWhatsapp] = useState('');
@@ -854,12 +862,65 @@ export default function HomePage() {
     return () => clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('purpose') === 'halacha-package') {
+      setDonationType('halacha');
+      setWantsPackage(true);
+      window.setTimeout(() => {
+        document.getElementById('donation-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }
+  }, []);
+
   const finalAmount = customAmount ? Number(customAmount) : selectedAmount;
   const isAmountValid = Number.isFinite(finalAmount) && finalAmount > 0;
 
-  const openPayment = () => {
+  const openPayment = async () => {
     if (!isAmountValid) return;
-    setPaymentAmount(finalAmount);
+
+    setDonationError('');
+    if (wantsPackage && !contactEmail.trim() && !contactPhone.trim()) {
+      setDonationError('לבקשת ערכה לבית יש למלא מייל או מספר טלפון');
+      return;
+    }
+    if (wantsPackage && !packageAddress.trim()) {
+      setDonationError('נא למלא כתובת למשלוח הערכה');
+      return;
+    }
+    if (contactEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) {
+      setDonationError('כתובת המייל אינה תקינה');
+      return;
+    }
+
+    setDonationSubmitting(true);
+    try {
+      const response = await fetch('/api/donation-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          donationType,
+          amount: finalAmount,
+          donorName: donorName.trim(),
+          dedication: dedication.trim(),
+          wantsPackage,
+          packageAddress: packageAddress.trim(),
+          contactEmail: contactEmail.trim(),
+          contactPhone: contactPhone.trim(),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'שמירת הבקשה נכשלה');
+      setRequestId(data.requestId);
+      setPaymentAmount(finalAmount);
+      window.setTimeout(() => {
+        document.getElementById('inline-payment')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    } catch (error) {
+      setDonationError(error instanceof Error ? error.message : 'שמירת הבקשה נכשלה');
+    } finally {
+      setDonationSubmitting(false);
+    }
   };
 
   const handleNewsletterSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -1324,14 +1385,48 @@ export default function HomePage() {
         <div className="mx-auto max-w-3xl px-6">
           <SectionHeader
             eyebrow="שותפות"
-            title="שותפות בכולל הערב"
-            description="כל שותפות מאפשרת להמשיך להפיץ את הלכות בין אדם לחברו, ללמוד ולהעמיק. בחרו סכום או הזינו סכום אחר."
+            title="תרומה ותמיכה בפעילות"
+            description="בחרו לאן תרצו לתרום: לתמיכה בכולל, או להלכה היומית ולהערכה בבניינים, מעליות ומקומות ציבוריים."
           />
 
           <div className="overflow-hidden rounded-[2.5rem] border border-secondary/25 bg-white shadow-[0_25px_70px_rgba(128,0,0,0.10)]">
             <div className="h-1.5 bg-gradient-to-l from-accent via-secondary to-primary" />
 
             <div className="p-8 md:p-12">
+              <p className="mb-3 text-sm font-bold text-primary">בחרו יעד התרומה</p>
+              <div className="mb-8 grid gap-3 md:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setDonationType('kollel')}
+                  aria-pressed={donationType === 'kollel'}
+                  className={`rounded-2xl border-2 px-5 py-5 text-right transition ${
+                    donationType === 'kollel'
+                      ? 'border-primary bg-primary text-white shadow-lg'
+                      : 'border-secondary/30 bg-white text-primary hover:border-secondary'
+                  }`}
+                >
+                  <span className="block text-lg font-black">תרומה לכולל</span>
+                  <span className={`mt-1 block text-sm ${donationType === 'kollel' ? 'text-white/75' : 'text-foreground/60'}`}>
+                    תמיכה בהמשך פעילות ולימוד הכולל
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDonationType('halacha')}
+                  aria-pressed={donationType === 'halacha'}
+                  className={`rounded-2xl border-2 px-5 py-5 text-right transition ${
+                    donationType === 'halacha'
+                      ? 'border-primary bg-primary text-white shadow-lg'
+                      : 'border-secondary/30 bg-white text-primary hover:border-secondary'
+                  }`}
+                >
+                  <span className="block text-lg font-black">הלכה יומית והערכה</span>
+                  <span className={`mt-1 block text-sm ${donationType === 'halacha' ? 'text-white/75' : 'text-foreground/60'}`}>
+                    להלכה יומית והערכות לבניינים, מעליות ומקומות ציבוריים
+                  </span>
+                </button>
+              </div>
+
               <p className="mb-4 text-sm font-bold text-primary">בחרו סכום</p>
               <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
                 {AMOUNTS.map((amt) => {
@@ -1396,19 +1491,103 @@ export default function HomePage() {
                 </div>
               </div>
 
+              {donationType === 'halacha' && (
+                <div className="mt-6 rounded-2xl border border-secondary/25 bg-background/60 p-5">
+                  <label className="flex cursor-pointer items-start gap-3 text-right">
+                    <input
+                      type="checkbox"
+                      checked={wantsPackage}
+                      onChange={(e) => setWantsPackage(e.target.checked)}
+                      className="mt-1 h-5 w-5 accent-primary"
+                    />
+                    <span>
+                      <span className="block font-black text-primary">מעוניינים לקבל ערכה לבית</span>
+                      <span className="mt-1 block text-sm text-foreground/60">
+                        לערכה להלכה יומית ולמקומות ציבוריים
+                      </span>
+                    </span>
+                  </label>
+
+                  {wantsPackage && (
+                    <div className="mt-5 grid gap-4 md:grid-cols-2">
+                      <div>
+                        <label htmlFor="contactEmail" className={LABEL_CLASS}>מייל ליצירת קשר</label>
+                        <input
+                          id="contactEmail"
+                          type="email"
+                          value={contactEmail}
+                          onChange={(e) => setContactEmail(e.target.value)}
+                          className={FIELD_CLASS}
+                          placeholder="name@example.com"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="contactPhone" className={LABEL_CLASS}>טלפון ליצירת קשר</label>
+                        <input
+                          id="contactPhone"
+                          type="tel"
+                          value={contactPhone}
+                          onChange={(e) => setContactPhone(e.target.value)}
+                          className={FIELD_CLASS}
+                          placeholder="050-000-0000"
+                        />
+                      </div>
+                      <div className="md:col-span-2">
+                        <label htmlFor="packageAddress" className={LABEL_CLASS}>כתובת למשלוח</label>
+                        <input
+                          id="packageAddress"
+                          type="text"
+                          value={packageAddress}
+                          onChange={(e) => setPackageAddress(e.target.value)}
+                          className={FIELD_CLASS}
+                          placeholder="רחוב, מספר בית, עיר"
+                        />
+                      </div>
+                      <p className="md:col-span-2 text-xs text-foreground/60">
+                        חובה למלא כתובת ולמלא לפחות מייל או פלאפון.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={openPayment}
-                disabled={!isAmountValid}
+                disabled={!isAmountValid || donationSubmitting}
                 className="mt-8 w-full rounded-2xl bg-accent py-4 text-lg font-black text-white shadow-[0_12px_30px_rgba(180,83,9,0.30)] transition-all hover:-translate-y-0.5 hover:bg-[#92400e] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
               >
-                {isAmountValid ? `המשך לתשלום של ₪${finalAmount}` : 'יש לבחור סכום'}
+                {donationSubmitting
+                  ? 'שומרים את הפרטים...'
+                  : isAmountValid
+                    ? `המשך לתשלום של ₪${finalAmount}`
+                    : 'יש לבחור סכום'}
               </button>
+
+              {donationError && (
+                <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-bold text-red-700">
+                  {donationError}
+                </p>
+              )}
 
               <p className="mt-5 flex items-center justify-center gap-2 text-xs text-foreground/60">
                 <ShieldCheck size={14} className="text-success" />
                 התשלום מתבצע בדף מאובטח של נדרים פלוס
               </p>
+
+              {paymentAmount !== null && (
+                <NedarimFrame
+                  amount={paymentAmount}
+                  donorName={donorName}
+                  dedication={dedication}
+                  donationType={donationType}
+                  wantsPackage={wantsPackage}
+                  packageAddress={packageAddress}
+                  contactEmail={contactEmail}
+                  contactPhone={contactPhone}
+                  requestId={requestId}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -1447,16 +1626,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* ================= PAYMENT MODAL ================= */}
-      {paymentAmount !== null && (
-        <NedarimFrame
-          amount={paymentAmount}
-          donorName={donorName}
-          dedication={dedication}
-          onClose={() => setPaymentAmount(null)}
-        />
-      )}
     </div>
   );
 }

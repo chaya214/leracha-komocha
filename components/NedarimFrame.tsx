@@ -70,68 +70,107 @@
 
 'use client';
 
-import React from 'react';
-import { X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface NedarimFrameProps {
   amount: number | null;
   donorName: string;
   dedication: string;
-  onClose: () => void;
+  donationType: 'kollel' | 'halacha';
+  wantsPackage: boolean;
+  packageAddress: string;
+  contactEmail: string;
+  contactPhone: string;
+  requestId: string;
 }
 
-const MOSAD_ID = '7008763';
-const GROUP_NAME = 'הקמת כולל לע"נ ר\' יצחק אייזיק מנצר';
+const MOSAD_ID = '7019850';
+const API_VALID = '2SScVz7lA8';
 
-export default function NedarimFrame({ amount, donorName, dedication, onClose }: NedarimFrameProps) {
+export default function NedarimFrame({
+  amount,
+  donorName,
+  dedication,
+  donationType,
+  wantsPackage,
+  packageAddress,
+  contactEmail,
+  contactPhone,
+  requestId,
+}: NedarimFrameProps) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [frameHeight, setFrameHeight] = useState(900);
   const selectedAmount = amount && amount > 0 ? amount : 100;
-  const clientName = dedication ? `${donorName || 'שותף תורה'} - ${dedication}` : donorName || 'שותף תורה';
+  const cleanText = (value: string) =>
+    value
+      .replace(/[<>]/g, '')
+      .replace(/&#/gi, '')
+      .replace(/https?:\/\/|www\.|<img|src=/gi, '')
+      .trim();
+  const clientName = cleanText(donorName) || 'שותף תורה';
+  const dedicationText = cleanText(dedication);
+  const groupName = donationType === 'kollel'
+    ? 'תרומה לכולל לרעך כמוך'
+    : 'תרומה להלכה יומית והערכה';
+  const commentParts = [dedicationText, wantsPackage ? 'בקשת ערכה לבית' : ''].filter(Boolean);
 
-  const params = new URLSearchParams({
-    mosad: MOSAD_ID,
-    Groupe: GROUP_NAME,
-    language: 'he',
-    Amount: String(selectedAmount),
-    ClientName: clientName,
-  });
+  const nedarimUrl = 'https://www.matara.pro/nedarimplus/iframe/v3/?language=he';
 
-  const nedarimUrl = `https://www.matara.pro/nedarimplus/online/?${params.toString()}`;
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== 'https://www.matara.pro') return;
+      if (typeof event.data !== 'object' || event.data === null) return;
+      if (event.data.Name === 'Height' && Number.isFinite(Number(event.data.Value))) {
+        setFrameHeight(Math.max(700, Number(event.data.Value) + 15));
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
+  const requestHeight = () => {
+    if (!frameRef.current?.contentWindow) return;
+    frameRef.current.contentWindow.postMessage({ Name: 'GetHeight' }, 'https://www.matara.pro');
+    frameRef.current?.contentWindow?.postMessage({
+      Name: 'StartPayment',
+      Value: {
+        Mosad: MOSAD_ID,
+        ApiValid: API_VALID,
+        PaymentType: 'Ragil',
+        Amount: String(selectedAmount),
+        Currency: '1',
+        Tashlumim: '1',
+        FirstName: clientName,
+        Phone: wantsPackage ? cleanText(contactPhone) : '',
+        Mail: wantsPackage ? cleanText(contactEmail).toLowerCase() : '',
+        Street: wantsPackage ? cleanText(packageAddress) : '',
+        Groupe: groupName,
+        Comment: commentParts.join(' | ').slice(0, 300),
+        Param2: requestId,
+        ButtonText: 'תרומה',
+      },
+    }, 'https://www.matara.pro');
+  };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6 bg-black/80 backdrop-blur-sm">
-      <div className="absolute inset-0 cursor-pointer" onClick={onClose} />
-
-      <div
-        className="relative w-full max-w-4xl bg-[#0b1424] border border-slate-800 rounded-[2rem] overflow-hidden shadow-2xl flex flex-col h-[85vh] max-h-[800px] z-10 text-right"
-        dir="rtl"
-      >
-        <div className="bg-[#090f1b] px-6 py-4 border-b border-[#c5a059]/20 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-            <span className="text-sm font-bold text-slate-200">
-              קופת תשלום מאובטחת: שותפות בסך ₪{selectedAmount}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="סגור חלון"
-            className="text-slate-400 hover:text-white transition-colors bg-slate-800 hover:bg-slate-700 p-2 rounded-xl"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="w-full flex-1 bg-white relative">
-          <iframe
-            src={nedarimUrl}
-            className="w-full h-full border-none absolute inset-0"
-            title="קופת תשלום נדרים פלוס"
-            allow="payment"
-          />
+    <div id="inline-payment" className="mt-8 overflow-hidden rounded-2xl border border-secondary/25 bg-white" dir="rtl">
+      <div className="border-b border-secondary/20 bg-primary px-5 py-4 text-right">
+        <div className="flex items-center gap-2 text-sm font-bold text-white">
+          <span className="h-2.5 w-2.5 rounded-full bg-success" />
+          תשלום מאובטח: ₪{selectedAmount}
         </div>
       </div>
+      <iframe
+        ref={frameRef}
+        src={nedarimUrl}
+        title="תשלום מאובטח בנדרים פלוס"
+        allow="payment"
+        onLoad={requestHeight}
+        className="block w-full border-0"
+        style={{ height: frameHeight }}
+        scrolling="no"
+      />
     </div>
   );
 }
