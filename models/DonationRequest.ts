@@ -1,11 +1,17 @@
-import mongoose, { Schema, model, models } from 'mongoose';
+import { Schema, model, models } from 'mongoose';
 
 const DonationRequestSchema = new Schema({
+  orderType: {
+    type: String,
+    enum: ['donation', 'free_package', 'monthly_package'],
+    default: 'donation',
+  },
   donationType: { type: String, enum: ['kollel', 'halacha'], required: true },
   amount: { type: Number, required: true },
   donorName: { type: String, default: '' },
   dedication: { type: String, default: '' },
   wantsPackage: { type: Boolean, default: false },
+  deliveryMethod: { type: String, enum: ['pickup', 'delivery'] },
   packageAddress: { type: String, default: '' },
   contactEmail: { type: String, trim: true, lowercase: true, default: '' },
   contactPhone: { type: String, trim: true, default: '' },

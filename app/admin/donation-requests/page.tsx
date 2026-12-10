@@ -7,10 +7,12 @@ import Link from 'next/link';
 type DonationRequest = {
   _id: string;
   donationType: 'kollel' | 'halacha';
+  orderType?: 'donation' | 'free_package' | 'monthly_package';
   amount: number;
   donorName?: string;
   dedication?: string;
   wantsPackage: boolean;
+  deliveryMethod?: 'pickup' | 'delivery';
   packageAddress?: string;
   contactEmail?: string;
   contactPhone?: string;
@@ -43,7 +45,7 @@ export default function DonationRequestsPage() {
         </header>
 
         <div className="mb-6 rounded-[2rem] border border-[#c5a059]/20 bg-white p-5 shadow-sm">
-          <span className="text-lg font-black text-[#800000]">סה"כ בקשות: {requests.length}</span>
+          <span className="text-lg font-black text-[#800000]">סה״כ בקשות: {requests.length}</span>
         </div>
 
         {loading ? (
@@ -66,7 +68,11 @@ export default function DonationRequestsPage() {
                     <div>
                       <h2 className="text-xl font-black text-[#800000]">{request.donorName || 'תורם/ת אנונימ/ית'}</h2>
                       <p className="mt-1 text-sm text-[#5b403e]">
-                        {request.donationType === 'kollel' ? 'תרומה לכולל' : 'הלכה יומית והערכה'} · ₪{request.amount}
+                        {request.orderType === 'free_package'
+                          ? 'בקשת ערכה ללא תשלום'
+                          : request.orderType === 'monthly_package'
+                            ? `מנוי חודשי לערכה · ₪${request.amount} · ${request.deliveryMethod === 'delivery' ? 'משלוח לבית' : 'איסוף מנקודת תפוצה'}`
+                            : `${request.donationType === 'kollel' ? 'תרומה לכולל' : 'הלכה יומית והערכה'} · ₪${request.amount}`}
                       </p>
                     </div>
                   </div>
@@ -92,7 +98,11 @@ export default function DonationRequestsPage() {
                     </div>
                     <div className="rounded-2xl bg-[#faf7f2] p-4">
                       <div className="mb-2 flex items-center gap-2 text-sm font-black text-[#800000]"><MapPin size={16} />כתובת</div>
-                      <div className="text-sm">{request.packageAddress || '—'}</div>
+                      <div className="text-sm">
+                        {request.deliveryMethod === 'pickup'
+                          ? 'איסוף מנקודת תפוצה'
+                          : request.packageAddress || '—'}
+                      </div>
                     </div>
                   </div>
                 )}

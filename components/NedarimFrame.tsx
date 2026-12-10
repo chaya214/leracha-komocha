@@ -82,6 +82,7 @@ interface NedarimFrameProps {
   contactEmail: string;
   contactPhone: string;
   requestId: string;
+  paymentType?: 'one_time' | 'monthly';
 }
 
 const MOSAD_ID = '7019850';
@@ -97,6 +98,7 @@ export default function NedarimFrame({
   contactEmail,
   contactPhone,
   requestId,
+  paymentType = 'one_time',
 }: NedarimFrameProps) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [frameHeight, setFrameHeight] = useState(900);
@@ -137,10 +139,10 @@ export default function NedarimFrame({
       Value: {
         Mosad: MOSAD_ID,
         ApiValid: API_VALID,
-        PaymentType: 'Ragil',
+        PaymentType: paymentType === 'monthly' ? 'HK' : 'Ragil',
         Amount: String(selectedAmount),
         Currency: '1',
-        Tashlumim: '1',
+        Tashlumim: paymentType === 'monthly' ? '' : '1',
         FirstName: clientName,
         Phone: wantsPackage ? cleanText(contactPhone) : '',
         Mail: wantsPackage ? cleanText(contactEmail).toLowerCase() : '',
@@ -148,7 +150,7 @@ export default function NedarimFrame({
         Groupe: groupName,
         Comment: commentParts.join(' | ').slice(0, 300),
         Param2: requestId,
-        ButtonText: 'תרומה',
+        ButtonText: paymentType === 'monthly' ? 'הצטרפות למנוי' : 'תרומה',
       },
     }, 'https://www.matara.pro');
   };
@@ -158,7 +160,7 @@ export default function NedarimFrame({
       <div className="border-b border-secondary/20 bg-primary px-5 py-4 text-right">
         <div className="flex items-center gap-2 text-sm font-bold text-white">
           <span className="h-2.5 w-2.5 rounded-full bg-success" />
-          תשלום מאובטח: ₪{selectedAmount}
+          {paymentType === 'monthly' ? 'מנוי חודשי מאובטח' : 'תשלום מאובטח'}: ₪{selectedAmount}
         </div>
       </div>
       <iframe
